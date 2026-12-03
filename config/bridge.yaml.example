@@ -1,0 +1,24 @@
+# Example whitelist configuration for the ROS 2 <-> Zenoh topic bridge.
+# Copy to bridge.yaml and start with:
+#   ros2_zenoh_bridge_node -c bridge.yaml
+
+zenoh:
+  mode: peer                 # peer | client | router
+  listen: ["tcp/0.0.0.0:7447"]
+  connect: []                # e.g. ["tcp/10.0.0.2:7447"] to join a remote peer
+
+bridge:
+  node_name: zenoh_bridge
+  # Local ROS topic -> Zenoh key "{zenoh_key_prefix}/{topic without leading /}".
+  publish:
+    - ros_topic: /chatter
+      ros_type: std_msgs/msg/String
+      zenoh_key_prefix: robot1     # default "ros2"; empty -> bare topic name
+      max_frequency: 10.0          # Hz; omit or null for unlimited
+      qos: { reliable: true, transient_local: false, depth: 10 }
+  # Exact Zenoh key -> local ROS topic.
+  subscribe:
+    - zenoh_key: robot2/chatter
+      ros_topic: /remote_chatter
+      ros_type: std_msgs/msg/String
+      qos: { reliable: true, transient_local: false, depth: 10 }
